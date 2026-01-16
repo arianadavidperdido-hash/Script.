@@ -1,0 +1,93 @@
+-- [[ DRAGON HUB - ESPECIAL CONSTRUA UM BARCO (BOTÃO ARRASTÁVEL) ]] --
+local Player = game:GetService("Players").LocalPlayer
+local Mouse = Player:GetMouse()
+local RunService = game:GetService("RunService")
+
+local flying = false
+local speed = 100
+local bv, bg
+
+-- Limpeza de UI anterior para não acumular
+if Player.PlayerGui:FindFirstChild("DragonBoatHub") then Player.PlayerGui.DragonBoatHub:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui", Player.PlayerGui)
+ScreenGui.Name = "DragonBoatHub"
+ScreenGui.ResetOnSpawn = false
+
+-- BOTÃO DE ABRIR (AGORA VOCÊ PODE ARRASTAR ELE)
+local ToggleBtn = Instance.new("ImageButton", ScreenGui)
+ToggleBtn.Size = UDim2.new(0, 60, 0, 60)
+ToggleBtn.Position = UDim2.new(0, 10, 0.4, 0) -- Posição inicial
+ToggleBtn.Image = "rbxassetid://86404437712811" -- Sua imagem personalizada
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 127)
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true -- PERMITE MOVER O BOTÃO PARA LONGE DO 'LAUNCH'
+Instance.new("UICorner", ToggleBtn)
+
+-- MENU DO SCRIPT
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 280, 0, 250)
+Main.Position = UDim2.new(0.5, -140, 0.5, -125)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.Visible = false
+Main.Active = true
+Main.Draggable = true
+Instance.new("UICorner", Main)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+-- TÍTULO
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "DRAGON BOAT FLY"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundColor3 = Color3.fromRGB(0, 255, 127)
+Title.Font = Enum.Font.GothamBold
+Instance.new("UICorner", Title)
+
+-- BOTÃO DE VOO (FLY)
+local FlyBtn = Instance.new("TextButton", Main)
+FlyBtn.Size = UDim2.new(0, 240, 0, 50)
+FlyBtn.Position = UDim2.new(0.07, 0, 0.3, 0)
+FlyBtn.Text = "ATIVAR VOO"
+FlyBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+FlyBtn.TextColor3 = Color3.new(1, 1, 1)
+FlyBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", FlyBtn)
+
+FlyBtn.MouseButton1Click:Connect(function()
+    flying = not flying
+    if flying then
+        FlyBtn.Text = "DESATIVAR VOO"
+        FlyBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+        local root = Player.Character.HumanoidRootPart
+        bv = Instance.new("BodyVelocity", root); bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+        bg = Instance.new("BodyGyro", root); bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+        task.spawn(function()
+            while flying do
+                RunService.RenderStepped:Wait()
+                bv.velocity = Mouse.Hit.lookVector * speed
+                bg.cframe = CFrame.new(root.Position, Mouse.Hit.p)
+            end
+        end)
+    else
+        FlyBtn.Text = "ATIVAR VOO"
+        FlyBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        if bv then bv:Destroy() end
+        if bg then bg:Destroy() end
+    end
+end)
+
+-- CONTROLE DE VELOCIDADE
+local SpeedInput = Instance.new("TextBox", Main)
+SpeedInput.Size = UDim2.new(0, 240, 0, 40)
+SpeedInput.Position = UDim2.new(0.07, 0, 0.6, 0)
+SpeedInput.Text = "100"
+SpeedInput.PlaceholderText = "Velocidade..."
+SpeedInput.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+SpeedInput.TextColor3 = Color3.new(1, 1, 1)
+SpeedInput.FocusLost:Connect(function() speed = tonumber(SpeedInput.Text) or 100 end)
+Instance.new("UICorner", SpeedInput)
+
